@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const rateLimit = require('express-rate-limit');
 const db = require('../config/database');
+const { validateFetchData } = require('../validators/fetchDataValidator');
+const handleValidationErrors = require('../middleware/validationHandler');
 
 const limiter = rateLimit({
   windowMs: 60 * 1000,
@@ -9,7 +11,7 @@ const limiter = rateLimit({
   message: 'Too many requests'
 });
 
-router.post('/fetch_data', limiter, async (req, res) => {
+router.post('/fetch_data', limiter, validateFetchData, handleValidationErrors, async (req, res) => {
   try {
     const data = req.body;
     

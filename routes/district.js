@@ -3,6 +3,8 @@ const router = express.Router();
 const rateLimit = require('express-rate-limit');
 const db = require('../config/database');
 const redis = require('../config/cache');
+const { validateDistricts } = require('../validators/districtValidator');
+const handleValidationErrors = require('../middleware/validationHandler');
 
 const limiter = rateLimit({
   windowMs: 60 * 1000,
@@ -16,7 +18,7 @@ const limiter2 = rateLimit({
   message: 'Too many requests'
 });
 
-router.post('/districts', limiter, async (req, res) => {
+router.post('/districts', limiter, validateDistricts, handleValidationErrors, async (req, res) => {
   try {
     const { District } = req.body;
     
